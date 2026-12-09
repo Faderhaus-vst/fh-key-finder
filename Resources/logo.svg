@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Logo-Muster: dunkle Kachel, Symbol als Strich in der Farbe des Plugins -->
+  <rect x="4" y="4" width="248" height="248" rx="56" fill="#111111"/>
+  <rect x="4.5" y="4.5" width="247" height="247" rx="55.5" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+  <g fill="none" stroke="#58d9a8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Key Finder: Quintenzirkel als Ring mit Segmenten, ein Segment hervorgehoben -->
+    <circle cx="128" cy="128" r="74" stroke-width="10" stroke-opacity="0.35" stroke-dasharray="30.6 8.15"/>
+    <path d="M128 54 A 74 74 0 0 1 192.1 91" stroke-width="16"/>
+    <circle cx="128" cy="128" r="22" stroke-width="10"/>
+  </g>
+</svg>
