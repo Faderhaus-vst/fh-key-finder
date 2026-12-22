@@ -2,6 +2,8 @@
 
 Finds the key of a song, by Faderhaus. VST3 for Windows, built with JUCE.
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Z6C22C3YPM)
+
 Put it on a track or the master, press play: it listens along and tells you the key. Or drop an audio file on
 the window. The audio passes through untouched (bit-exact, zero latency).
 
