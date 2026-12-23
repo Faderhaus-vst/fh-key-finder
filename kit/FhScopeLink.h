@@ -92,6 +92,13 @@
 #include <cmath>
 #include <random>
 #include <chrono>
+
+#if defined (__linux__)
+ #include <cstdio>
+ #include <fcntl.h>
+ #include <sys/mman.h>
+ #include <unistd.h>
+#endif
 #include <cstdlib>
 #include <cstddef>
 
@@ -274,10 +281,45 @@ namespace fh::scopelink
             return (uint64_t) std::chrono::duration_cast<std::chrono::milliseconds> (
                        std::chrono::steady_clock::now().time_since_epoch()).count();
         }
+       #if defined (__linux__)
+        inline uint32_t processId() noexcept  { return (uint32_t) ::getpid(); }
+
+        /** Linux: POSIX shared memory of this user (/dev/shm), new memory is zero-filled. nullptr = not available. */
+        inline void* mapShared (const char* name, size_t bytes) noexcept
+        {
+            char path[96];
+            std::snprintf (path, sizeof (path), "/%s-%u", name, (unsigned) ::getuid());
+            const int fd = ::shm_open (path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+            if (fd < 0)
+                return nullptr;
+            void* p = MAP_FAILED;
+            if (::ftruncate (fd, (off_t) bytes) == 0)
+                p = ::mmap (nullptr, bytes, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+            ::close (fd);
+            return p == MAP_FAILED ? nullptr : p;
+        }
+       #else
         inline uint32_t processId() noexcept  { return 1; }
+       #endif
         inline uint8_t* block() noexcept
         {
-            static uint8_t* const base = static_cast<uint8_t*> (std::calloc (1, (size_t) kTotalBytes));
+            static uint8_t* const base = []() -> uint8_t*
+            {
+               #if defined (__linux__)
+                if (auto* p = static_cast<uint8_t*> (mapShared ("FaderhausScopeLink_v1", (size_t) kTotalBytes)))
+                {
+                    auto* dir = reinterpret_cast<Directory*> (p);
+                    if (dir->magic == 0)
+                    {
+                        dir->version = kVersion; dir->slotCount = kMaxSlots; dir->ringSize = kRingSize;
+                        dir->headerBytes = kHeaderBytes; dir->sampleBytes = sizeof (BeamSample); dir->slotStride = kSlotStride;
+                        reinterpret_cast<std::atomic<uint32_t>*> (&dir->magic)->store (kMagic, std::memory_order_release);
+                    }
+                    return p;
+                }
+               #endif
+                return static_cast<uint8_t*> (std::calloc (1, (size_t) kTotalBytes));
+            }();
             return base;
         }
        #endif
